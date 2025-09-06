@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URJA '26 - Interactive Rulebook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f5f5f4; /* stone-100
+*/
+      }
+      .sidebar-link {
+        transition: all 0.2s ease-in-out;
+      }
+      .sidebar-link.active,
+      .sidebar-link:hover {
+        background-color: #0d9488; /* teal-600 */
+        color: white;
+        transform: translateX(4px);
+      }
+      .custom-list-item {
+        position: relative;
+        padding-left: 1.5em;
+      }
+      .custom-list-item::before {
+        content: '👉';
+        position: absolute;
+        left: 0;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 text-gray-800">
+    <div
+      class="flex flex-col md:flex-row min-h-screen bg-white rounded-lg shadow-lg"
+    >
+      <aside
+        id="sidebar"
+        class="bg-gray-800 text-gray-100 w-full md:w-64 p-4 space-y-4"
+      >
+        <div
+          class="text-center font-bold text-xl md:text-2xl mb-6 text-teal-400"
+        >
+          URJA '26 <br class="md:hidden" />Rulebook
+        </div>
+
+        <nav class="space-y-2">
+          <a
+            href="#general-rules"
+            class="sidebar-link block py-2 px-4 rounded-lg hover:bg-teal-600 transition duration-300"
+            >General Rules</a
+          >
+          <a
+            href="#awards"
+            class="sidebar-link block py-2 px-4 rounded-lg hover:bg-teal-600 transition duration-300"
+            >Awards & Recognition</a
+          >
+          <div id="sports-sidebar" class="space-y-1 mt-2"></div>
+          <a
+            href="#teams"
+            class="sidebar-link block py-2 px-4 rounded-lg hover:bg-teal-600 transition duration-300"
+            >Team Statistics</a
+          >
+        </nav>
+      </aside>
+
+      <main class="flex-1 p-6 md:p-10 overflow-auto space-y-10">
+        <section id="general-rules" class="mb-10">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">General Rules</h2>
+          <div
+            class="space-y-4 text-lg text-gray-700"
+            id="general-rules-content"
+          ></div>
+        </section>
+
+        <section id="awards" class="mb-10">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            Awards & Recognition
+          </h2>
+          <div
+            class="space-y-4 text-lg text-gray-700"
+            id="awards-content"
+          ></div>
+        </section>
+
+        <div id="sports-rules-container" class="space-y-10"></div>
+
+        <section id="teams" class="mb-10">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">Team Statistics</h2>
+          <div
+            class="flex flex-col md:flex-row space-y-6 md:space-y-0 md:space-x-6"
+          >
+            <div
+              id="team-list"
+              class="flex-1 p-6 bg-gray-50 rounded-lg shadow-sm"
+            >
+              <h3 class="text-2xl font-semibold text-gray-800 mb-4">
+                Participating Teams
+              </h3>
+              <ul
+                class="list-disc list-inside space-y-2 text-lg text-gray-700"
+                id="teams-content"
+              ></ul>
+            </div>
+            <div class="flex-1 p-6 bg-gray-50 rounded-lg shadow-sm">
+              <h3 class="text-2xl font-semibold text-gray-800 mb-4">
+                Team Size Breakdown by Sport
+              </h3>
+              <div class="h-64">
+                <canvas id="teamSizeChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const rulebookData = {
+        general: {
+          title: "URJA '26 - General Rules",
+          sections: {
+            organizingCommittee: {
+              heading: 'Organizing Committee',
+              rules: [
+                'The Sports Society is the sole authority for all sports-related events.',
+                'The decisions of the Sports Society and its appointed officials are final and binding on all participants.'
+              ]
+            },
+            eligibility: {
+              heading: 'Eligibility',
+              rules: [
+                'All participants must be current students of their respective NIT Jamshedpur branches.',
+                'Participants are required to carry and present their valid college ID card upon request.',
+                'A player can represent only one branch throughout the tournament.'
+              ]
+            },
+            disciplinaryAction: {
+              heading: 'Disciplinary Action',
+              rules: [
+                'Any form of indiscipline, foul play, or misbehavior with officials, players, or spectators will result in severe penalties.',
+                'The disciplinary committee has the right to disqualify a player or an entire team from the tournament for gross misconduct.'
+              ]
+            },
+            codeOfConduct: {
+              heading: 'Code of Conduct',
+              rules: [
+                'Participants must maintain the highest standards of sportsmanship and fair play at all times.',
+                'The use of foul language, abusive gestures, or any other unsportsmanlike conduct is strictly prohibited.'
+              ]
+            },
+            protestsAndAppeals: {
+              heading: 'Protests and Appeals',
+              rules: [
+                'All decisions made by the umpire or referee during a match are final.',
+                "Protests regarding eligibility or violations must be submitted in writing to the Sports Society within 30 minutes of the match's conclusion, along with a protest fee of ₹500. The fee will be refunded if the protest is upheld."
+              ]
+            },
+            medicalAndFirstAid: {
+              heading: 'Medical & First Aid',
+              rules: [
+                'First aid facilities will be available at all playing venues.',
+                "In case of a serious injury, the organizing committee will arrange for a player's transport to the nearest hospital."
+              ]
+            }
+          }
+        },
+        awards: {
+          title: 'Awards & Recognition',
+          sections: {
+            prizes: {
+              heading: 'Trophies and Medals',
+              rules: [
+                "A 'Champions' trophy will be awarded to the winning branch in each sports category.",
+                'Gold, Silver, and Bronze medals will be awarded to the 1st, 2nd, and 3rd place teams, respectively.'
+              ]
+            },
+            championship: {
+              heading: 'Overall Championship Trophy',
+              rules: [
+                "The overall 'URJA '26' Championship Trophy will be awarded to the branch accumulating the highest total points across all events.",
+                'Points will be calculated based on the following system:',
+                '  - First Place: 5 points',
+                '  - Second Place: 3 points',
+                '  - Third Place: 1 point'
+              ]
+            },
+            fairPlay: {
+              heading: 'Fair Play Award',
+              rules: [
+                "A 'Fair Play' trophy will be awarded to the team that best embodies the spirit of sportsmanship, respect, and fair play throughout the tournament."
+              ]
+            }
+          }
+        },
+        teams: [
+          { name: 'Computer Science', short: 'CSE' },
+          { name: 'Electronics & Communication', short: 'ECE' },
+          { name: 'Electrical Engineering', short: 'EEE' },
+          { name: 'Mechanical Engineering', short: 'ME' },
+          { name: 'Civil Engineering', short: 'CE' },
+          { name: 'Metallurgy Engineering', short: 'MT' },
+          { name: 'Production Engineering', short: 'PE' }
+        ]
+      }
+
+      const athleticsRulebook = {
+        id: 'athletics',
+        name: 'Athletics',
+        icon: '🏃‍♂️',
+        sections: {
+          events: {
+            heading: 'Events',
+            rules: [
+              'The athletics meet will include track events (sprints, middle distance, long distance, hurdles, relay) and field events (long jump, high jump, shot put, discus, javelin).',
+              'Each participant may compete in a maximum of 3 events, including a combination of track and field events.',
+              'Relay teams must consist of 4 members.'
+            ]
+          },
+          eligibility: {
+            heading: 'Eligibility',
+            rules: [
+              'Participants must represent their respective branches.',
+              'Athletes must register before the start of the event and submit age and identity proof if required.',
+              'All participants must wear appropriate athletic attire and shoes.'
+            ]
+          },
+          competitionRules: {
+            heading: 'Competition Rules',
+            rules: [
+              'Track events follow standard IAAF rules including lane discipline, starting procedures, and false start regulations.',
+              'Field events will follow standard measurement rules; each athlete gets 3 attempts in qualifying rounds and additional attempts in finals.',
+              'Relays must use proper baton exchange zones; violations lead to disqualification.',
+              'All results are final as declared by the officials.'
+            ]
+          },
+          scoring: {
+            heading: 'Scoring',
+            rules: [
+              'Points will be awarded for positions: 1st = 5 points, 2nd = 3 points, 3rd = 1 point (for team scoring).',
+              'Team trophies will be decided based on total points from all events.'
+            ]
+          },
+          conduct: {
+            heading: 'Conduct & Fair Play',
+            rules: [
+              "Athletes must respect the officials' decisions at all times.",
+              'Misbehavior, unfair play, or unsportsmanlike conduct may result in disqualification.',
+              'Athletes must report to the marshals 15 minutes before their scheduled events.'
+            ]
+          },
+          equipment: {
+            heading: 'Equipment',
+            rules: [
+              'Track shoes with spikes are allowed for track events; field event shoes must comply with safety standards.',
+              'All measurement equipment (stopwatches, tape, javelin, discus, shot) will be provided by organizers.',
+              'Athletes are not allowed to use personal equipment unless approved by the officials.'
+            ]
+          }
+        },
+        quickReference: {
+          maxEventsPerAthlete: 3,
+          relayTeam: 4,
+          reportingTime: '15 minutes before event',
+          scoringSystem: '1st=5pts, 2nd=3pts, 3rd=1pt'
+        }
+      }
+
+      const badmintonRulebook = {
+        id: 'badminton',
+        name: 'Badminton',
+        icon: '🏸',
+        events: ['Men’s Team Event', 'Women’s Team Event'],
+        sections: {
+          mensTeamEvent: {
+            heading: 'Men’s Team Event',
+            teamSize: 'Minimum 6 players, maximum 7 players per team',
+            matchFormat: [
+              'Each tie consists of 5 matches.',
+              'Each match is best of 3 games, 15 points each (with deuce & advantage until 21-21; first to 22 wins).',
+              'Sequence of matches: 1st Singles → 2nd Singles → 1st Doubles → 3rd Singles → 2nd Doubles.',
+              'Only two players are allowed to repeat (can play both singles and doubles).',
+              'Each match won = +1 point, lost = +0.',
+              'Team with higher overall tie score after 5 matches wins and proceeds to the next round.'
+            ],
+            finalsFormat: [
+              'Semi-finals & finals: Best of 3 games of 21 points each.',
+              'Deuce & advantage until 30-30; first to 31 wins.'
+            ]
+          },
+          womensTeamEvent: {
+            heading: 'Women’s Team Event',
+            teamSize: 'Minimum 3 players, maximum 5 players per team',
+            matchFormat: [
+              'Each tie consists of 3 matches.',
+              'Each match is best of 3 games of 21 points each (with deuce & advantage until 30-30; first to 31 wins).',
+              'Only one player is allowed to repeat (can play both singles and doubles).',
+              'Sequence of matches: 1st Singles → 1st Doubles → 2nd Singles.',
+              'Each match won = +1 point, lost = +0.',
+              'Team with higher score (winning 2 of 3 matches) wins the tie.'
+            ]
+          },
+          tournamentRules: {
+            heading: 'Tournament Regulations',
+            rules: [
+              'Decisions are made by linesmen; in case of disagreement, referee makes the final call.',
+              'No participating students can act as linesmen if there are no extra linesmen.',
+              'Umpire’s and Sports Head’s decisions are final and binding.',
+              'Each team must submit player order before the match.',
+              'Submitted order cannot be changed later.',
+              'Any participant causing chaos, misunderstanding, or arguments will result in branch disqualification, awarding a point to the opposing team.'
+            ]
+          }
+        },
+        quickReference: {
+          mens: {
+            teamSize: '6–7 players',
+            matches: '5 per tie',
+            format: 'Best of 3 (15 points, deuce till 21-21, first to 22 wins)',
+            finals: 'Best of 3 (21 points, deuce till 30-30, first to 31 wins)'
+          },
+          womens: {
+            teamSize: '3–5 players',
+            matches: '3 per tie',
+            format: 'Best of 3 (21 points, deuce till 30-30, first to 31 wins)'
+          }
+        }
+      }
+
+      const basketballRulebook = {
+        id: 'basketball',
+        name: 'Basketball',
+        icon: '🏀',
+        sections: {
+          matchStructure: {
+            heading: 'Match Structure',
+            rules: [
+              'Each game consists of 4 quarters of 10 minutes each (FIBA standard) with a 5-minute halftime break.',
+              'If the game ends in a tie, overtime of 5 minutes will be played until a winner is decided.'
+            ]
+          },
+          teamComposition: {
+            heading: 'Team Composition',
+            rules: [
+              'Each team consists of 12 players, with 5 players on the court at any time.',
+              'Unlimited substitutions are allowed during stoppages in play.'
+            ]
+          },
+          scoringSystem: {
+            heading: 'Scoring System',
+            rules: [
+              'Field goals inside the 3-point line = 2 points.',
+              'Field goals beyond the 3-point line = 3 points.',
+              'Free throws = 1 point each.'
+            ]
+          },
+          gameRules: {
+            heading: 'Game Rules',
+            rules: [
+              'The game is played according to FIBA rules.',
+              'Dribbling is mandatory while moving; traveling and double dribble are violations.',
+              'Personal fouls, technical fouls, and unsportsmanlike conduct are penalized according to FIBA standards.',
+              'A team is disqualified if a player receives 5 personal fouls or 2 technical fouls.'
+            ]
+          },
+          timeouts: {
+            heading: 'Timeouts',
+            rules: [
+              'Each team is allowed 2 timeouts in the first half and 3 timeouts in the second half.',
+              'Timeouts last for 1 minute each.'
+            ]
+          },
+          conduct: {
+            heading: 'Conduct & Fair Play',
+            rules: [
+              'Players, coaches, and officials must adhere to principles of fair play and sportsmanship.',
+              'Unsportsmanlike conduct may result in point deductions, ejection, or disqualification.'
+            ]
+          },
+          equipment: {
+            heading: 'Equipment',
+            rules: [
+              'Games will be played with an official FIBA-approved basketball.',
+              'Players must wear jerseys, shorts, and appropriate basketball shoes.',
+              'Use of jewelry or any unsafe equipment is prohibited.'
+            ]
+          }
+        },
+        quickReference: {
+          quarters: 4,
+          quarterDuration: '10 minutes',
+          halftime: '5 minutes',
+          overtime: '5 minutes',
+          teamSize: { onCourt: 5, total: 12 },
+          foulsLimit: '5 personal fouls per player',
+          timeouts: '2 per 1st half, 3 per 2nd half'
+        }
+      }
+
+      const chessRulebook = {
+        id: 'chess',
+        name: 'Chess',
+        icon: '♟️',
+        sections: {
+          teamComposition: {
+            heading: 'Team Composition',
+            rules: [
+              'Each team will consist of 4 main players.',
+              'Each team will play 3 league matches.'
+            ]
+          },
+          matchFormat: {
+            heading: 'Match Format',
+            rules: [
+              'Matches will be played in a limited time format.',
+              'The objective is to checkmate the opponent’s king or force resignation.'
+            ]
+          },
+          scoringSystem: {
+            heading: 'Scoring System',
+            rules: ['Win = 1 point', 'Draw = 0.5 point', 'Loss = 0 points']
+          },
+          standardRules: {
+            heading: 'Standard Chess Rules',
+            rules: [
+              'All rules of stalemate, en passant, and threefold repetition will be applied.',
+              'All official FIDE rules regarding points, legal/illegal moves, and appeals will be followed.'
+            ]
+          }
+        },
+        quickReference: {
+          teamSize: '4 players per team',
+          matches: '3 league matches',
+          scoring: 'Win = 1, Draw = 0.5, Loss = 0',
+          governingRules: 'FIDE regulations'
+        }
+      }
+
+      const cricketRulebook = {
+        id: 'cricket',
+        name: 'Cricket',
+        icon: '🏏',
+        sections: {
+          matchStructure: {
+            heading: 'Match Structure',
+            rules: [
+              'The tournament will follow a 10-over format per side.',
+              'Each innings will last a maximum of 10 overs, unless the batting team is bowled out earlier.',
+              'Standard T20 rules will apply, with modifications as decided by the organizing committee.'
+            ]
+          },
+          teamComposition: {
+            heading: 'Team Composition',
+            rules: [
+              'Each team must field 11 playing members.',
+              'A maximum of 5 substitutes are allowed per match (for injuries or fielding substitutions only).',
+              'Minimum of 7 players are required on the field for a team to continue the match.'
+            ]
+          },
+          oversBowling: {
+            heading: 'Overs & Bowling Restrictions',
+            rules: [
+              'Each bowler may bowl a maximum of 2 overs in a 10-over match.',
+              'No bowler is permitted to bowl consecutive overs in the same innings unless unavoidable (e.g., due to injury).'
+            ]
+          },
+          battingRules: {
+            heading: 'Batting Rules',
+            rules: [
+              'Standard dismissal modes apply: bowled, caught, LBW, run-out, stumped, hit-wicket.',
+              'In case of a tied score, the result may be decided by a Super Over or other tie-breaker rules defined by the organizers.'
+            ]
+          },
+          powerplay: {
+            heading: 'Powerplay Rules',
+            rules: [
+              'The first 3 overs of each innings will be a mandatory powerplay.',
+              'During the powerplay, a maximum of 2 fielders are allowed outside the 30-yard circle.',
+              'From overs 4–10, a maximum of 5 fielders are allowed outside the 30-yard circle.'
+            ]
+          },
+          scoringSystem: {
+            heading: 'Scoring System',
+            rules: [
+              'Runs will be scored as per standard cricket laws (including extras such as wides, no-balls, and byes).',
+              'In case of tied league points, Net Run Rate (NRR) will be considered for qualification.'
+            ]
+          },
+          conduct: {
+            heading: 'Conduct & Fair Play',
+            rules: [
+              'Players must adhere to the Spirit of Cricket and maintain sportsmanship.',
+              'Umpire decisions are final and binding.',
+              'Misconduct (abuse, dissent, unfair play) may lead to penalties, including dismissal from the match or tournament.'
+            ]
+          },
+          equipment: {
+            heading: 'Equipment & Ground Rules',
+            rules: [
+              'Matches will be played with a standard white cricket ball approved by the organizers.',
+              'Players must wear appropriate cricket gear (pads, gloves, helmets for batters).',
+              'Ground dimensions and pitch markings will comply with standard T20 rules, adjusted for the venue if required.'
+            ]
+          }
+        },
+        quickReference: {
+          format: '10 overs per side',
+          teamSize: '11 playing + up to 5 substitutes',
+          bowlerLimit: 'Max 2 overs per bowler',
+          powerplay: 'First 3 overs (2 fielders outside circle)',
+          tieBreaker: 'Super Over / NRR'
+        }
+      }
+
+      const footballRulebook = {
+        id: 'football',
+        name: 'Football',
+        icon: '⚽',
+        overview: {
+          title: 'URJA Football Rulebook – NIT Jamshedpur',
+          baseRules:
+            'Unless otherwise stated, matches will be played according to FIFA laws.',
+          note: 'The referee’s decision is final in all cases. No protests will be entertained.'
+        },
+        sections: {
+          matchFormat: {
+            heading: 'Match Format',
+            rules: [
+              'All categories will play 11-a-side.',
+              'Each match consists of two 20-minute halves (max), with a 5-minute halftime break.',
+              'Referees may add stoppage time at their discretion.',
+              'Heading the ball is permitted in all divisions.',
+              'A minimum of 7 players must remain on the field for a team to continue the match.',
+              'A maximum of 5 registered substitutions are allowed per game.'
+            ]
+          },
+          scoringSystem: {
+            heading: 'Points System',
+            rules: ['Win = 3 points', 'Draw = 1 point', 'Loss = 0 points']
+          },
+          groupAndChampionship: {
+            heading: 'Group & Championship Stages',
+            rules: [
+              'Number of games played depends on the number of teams in the group.',
+              'During group stages, draws remain as draws (1 point each).',
+              'Tie-breakers in group standings will be decided by:',
+              '  1) Goal Differential',
+              '  2) Goals Scored',
+              '  3) Most wins',
+              '  4) Head-to-head match result',
+              '  5) Coin toss'
+            ]
+          },
+          playerEquipment: {
+            heading: 'Player Equipment',
+            rules: [
+              'Players must wear proper attire: jersey, shorts, boots, and shin guards.',
+              'Ornaments such as rings, necklaces, etc. are strictly prohibited for safety reasons.',
+              'Players can only play for one team per their branch.'
+            ]
+          },
+          teamComposition: {
+            heading: 'Team Composition',
+            rules: [
+              'Teams may register as many players as they want.',
+              'Maximum 16 players can be in uniform for a game.',
+              'Only 11 players are allowed on the field at one time.',
+              'Maximum 5 substitutes allowed on the bench.',
+              'Recommended team size: No more than 16 players per team.'
+            ]
+          },
+          medicalAndLiability: {
+            heading: 'Medical & Liability',
+            rules: [
+              'A medical team will be on site during tournament play hours.',
+              'Medical staff may prioritize hospital transport if necessary.',
+              'Final decision lies with medical personnel and the player’s guardian (if any).'
+            ]
+          }
+        },
+        quickReference: {
+          playersOnField: '11-a-side, minimum 7 required',
+          matchDuration: '2 x 20-minute halves + stoppage time',
+          substitutions: 'Maximum 5 per match',
+          equipment: 'Shin guards & proper football gear mandatory',
+          scoring: 'Win = 3, Draw = 1, Loss = 0',
+          tieBreakers:
+            'Goal Difference → Goals Scored → Cards → Sudden Death Penalties',
+          referee: 'Final decision-maker; no protests'
+        }
+      }
+
+      const hockeyRulebook = {
+        id: 'hockey',
+        name: 'Hockey',
+        icon: '🏑',
+        sections: {
+          matchStructure: {
+            heading: 'Match Structure',
+            rules: [
+              'Each match will consist of 4 quarters of 15 minutes each, with a 2-minute break between quarters and a 10-minute halftime.',
+              "If a knockout match ends in a draw, extra time of 7 minutes each way will be played with 'Golden Goal' rule.",
+              'If still tied, the match will be decided by a Penalty Shoot-Out (5 attempts per team, sudden death if tied).'
+            ]
+          },
+          teamComposition: {
+            heading: 'Team Composition',
+            rules: [
+              'Each team will consist of 11 players on the field, including the goalkeeper.',
+              'Teams may register up to 5 substitutes per match.',
+              'A minimum of 7 players must be present on the field for the match to continue.'
+            ]
+          },
+          scoringSystem: {
+            heading: 'Scoring System',
+            rules: [
+              'Each goal scored within the playing field counts as 1 point.',
+              'Goals can only be scored from within the shooting circle.',
+              'The team with the most goals at the end of the match wins.'
+            ]
+          },
+          playRules: {
+            heading: 'Play Rules',
+            rules: [
+              'Obstruction, high sticks, and dangerous play are not allowed.',
+              'Free hits and penalty corners will be awarded for specific rule violations.',
+              'Green, yellow, and red cards are used for disciplinary actions.'
+            ]
+          },
+          substitutionRules: {
+            heading: 'Substitution Rules',
+            rules: [
+              'Rolling substitutions are allowed during stoppages and play, provided players enter and exit within the designated substitution area.',
+              'Goalkeeper substitution is allowed at any time, but must be done in the designated area.'
+            ]
+          },
+          conduct: {
+            heading: 'Conduct & Fair Play',
+            rules: [
+              'Players must respect umpire decisions at all times.',
+              'Misconduct (violent behavior, dissent, or deliberate rule violations) may result in green, yellow, or red cards.',
+              'Teams must be ready to start on time; delays may result in penalties or default.'
+            ]
+          },
+          equipment: {
+            heading: 'Equipment & Field Specifications',
+            rules: [
+              'Matches will be played with FIH-approved hockey balls and sticks.',
+              'Players must wear shin guards, mouth guards, and appropriate shoes.',
+              'Goalkeepers must wear full protective gear, including helmet, pads, gloves, and chest protector.',
+              'Field dimensions, goal size, and markings will follow FIH standards.'
+            ]
+          }
+        },
+        quickReference: {
+          matchDuration: '4 quarters of 15 minutes each',
+          teamSize: '11 players on field, 5 substitutes allowed',
+          scoring: 'Goals from within shooting circle only',
+          extraTime: 'Golden Goal 7+7 mins, then Penalty Shoot-Out if tied',
+          governingRules: 'FIH Hockey Rules apply'
+        }
+      }
+
+      const lawnTennisRulebook = {
+        id: 'lawn-tennis',
+        name: 'Lawn Tennis',
+        icon: '🎾',
+        sections: {
+          matchStructure: {
+            heading: 'Match Structure',
+            rules: [
+              'Matches will follow a best-of-3 sets format.',
+              'Each set will be played to 6 games, with a 2-game advantage required to win a set.',
+              'In case of a 6–6 score, a tie-breaker game will decide the set (first to 7 points, win by 2).',
+              'Final matches may follow a best-of-5 sets format, subject to the organizing committee.'
+            ]
+          },
+          teamComposition: {
+            heading: 'Team Composition',
+            rules: [
+              'Men’s and Women’s singles & doubles categories will be held.',
+              'Each team must register a minimum of 2 players (for singles) and up to 4 players (for singles + doubles).',
+              'Substitution of players is not allowed once a match has started.'
+            ]
+          },
+          scoringSystem: {
+            heading: 'Scoring System',
+            rules: [
+              'Standard tennis scoring applies: Love (0), 15, 30, 40, and Game.',
+              'A player/team must win by 2 consecutive points if the score reaches Deuce (40–40).',
+              'Tie-breaks are played first to 7 points with a 2-point advantage.'
+            ]
+          },
+          serviceRules: {
+            heading: 'Service Rules',
+            rules: [
+              'The server must serve diagonally into the opponent’s service box.',
+              'Each player is allowed 2 attempts (1st and 2nd serve) to deliver a valid serve.',
+              "A 'let' serve (ball touches net but lands in the correct service box) is replayed without penalty."
+            ]
+          },
+          conduct: {
+            heading: 'Conduct & Fair Play',
+            rules: [
+              'Players must respect the umpire’s decisions at all times.',
+              'Coaching during the match is not permitted unless allowed by tournament rules.',
+              'Unsportsmanlike behavior (racquet abuse, verbal abuse, delay of play) may result in warnings, point penalties, or disqualification.'
+            ]
+          },
+          equipment: {
+            heading: 'Equipment & Court Specifications',
+            rules: [
+              'Matches will be played with ITF-approved tennis balls.',
+              'Players must wear non-marking tennis shoes and proper sports attire.',
+              'Court dimensions and net height will follow standard ITF regulations.'
+            ]
+          }
+        },
+        quickReference: {
+          format: 'Best of 3 sets (Finals may be Best of 5)',
+          teamSize: 'Singles: 1 player | Doubles: 2 players',
+          tieBreaker: 'First to 7 points, win by 2',
+          scoring: 'Love, 15, 30, 40, Deuce, Advantage',
+          governingRules: 'ITF regulations'
+        }
+      }
+
+      const tableTennisRulebook = {
+        id: 'table-tennis',
+        name: 'Table Tennis',
+        icon: '🏓',
+        sections: {
+          matchStructure: {
+            heading: 'Match Structure',
+            rules: [
+              'Matches will be played as the best of 5 games.',
+              'Each game is played to 11 points.',
+              'A player must win by 2 points to win a game.'
+            ]
+          },
+          teamComposition: {
+            heading: 'Team Composition',
+            rules: [
+              "Men's and Women's singles and doubles categories will be held.",
+              'Teams must register a minimum of 2 players for singles and up to 4 players for singles + doubles.',
+              'No player substitution is allowed after a match has started.'
+            ]
+          },
+          scoringSystem: {
+            heading: 'Scoring System',
+            rules: [
+              'Points are scored on every rally.',
+              "At 10-10, the score is 'Deuce', and a player must win by two consecutive points to win the game."
+            ]
+          },
+          serviceRules: {
+            heading: 'Service Rules',
+            rules: [
+              'The server must toss the ball at least 16 cm high.',
+              'The service must be visible to the opponent.',
+              "The ball must first hit the server's side of the table and then the opponent's side.",
+              'The server alternates every two points.',
+              "A 'let' is called if the ball touches the net during service and lands in the opponent's court; the serve is replayed."
+            ]
+          },
+          gameRules: {
+            heading: 'Game Rules',
+            rules: [
+              'The ball must be hit as soon as it bounces on your side of the table.',
+              'The racket must be held in a way that the back of the hand is visible during service.',
+              'Volleying the ball (hitting it before it bounces on your side) is not allowed.',
+              'The edge of the table is considered in play; a hit on the side of the table is not.'
+            ]
+          },
+          conduct: {
+            heading: 'Conduct & Fair Play',
+            rules: [
+              'Players must not hide the service with their body or free arm.',
+              'Disruptive behavior or verbal abuse will not be tolerated.',
+              "The umpire's decision is final."
+            ]
+          }
+        },
+        quickReference: {
+          format: 'Best of 5 games',
+          gamePoints: '11 points, win by 2',
+          service: 'Alternates every 2 points',
+          teamSize: 'Singles: 1 player | Doubles: 2 players'
+        }
+      }
+
+      const volleyballRulebook = {
+        id: 'volleyball',
+        name: 'Volleyball',
+        icon: '🏐',
+        sections: {
+          matchStructure: {
+            heading: 'Match Structure',
+            rules: [
+              'Matches will be played as the best of 3 sets.',
+              'A set is won by the first team to reach 25 points, with a minimum lead of 2 points.',
+              'The final set (if needed) is played to 15 points, with a minimum lead of 2 points.'
+            ]
+          },
+          teamComposition: {
+            heading: 'Team Composition',
+            rules: [
+              'Each team consists of 6 players on the court at a time.',
+              'A maximum of 12 players can be registered per team.',
+              'Substitutions are allowed at any dead ball situation.'
+            ]
+          },
+          scoringSystem: {
+            heading: 'Scoring System',
+            rules: [
+              'Rally scoring is used; a point is awarded on every rally, regardless of which team served.',
+              'The team that wins the rally gets a point and the right to serve.'
+            ]
+          },
+          gameRules: {
+            heading: 'Game Rules',
+            rules: [
+              "Each team can touch the ball a maximum of three times to return it to the opponent's side.",
+              'A player cannot touch the ball twice in a row.',
+              'The ball can be hit with any part of the body above the waist.',
+              'Blocking a serve is not allowed.',
+              'Players must rotate one position clockwise after winning the serve.'
+            ]
+          },
+          conduct: {
+            heading: 'Conduct & Fair Play',
+            rules: [
+              'Players must respect the referee’s decisions.',
+              'Any unsportsmanlike conduct, including verbal abuse or taunting, will be penalized.'
+            ]
+          },
+          equipment: {
+            heading: 'Equipment',
+            rules: [
+              'Matches will be played with an official volleyball.',
+              'Players must wear appropriate sports attire.',
+              'The net height and court dimensions will follow standard international rules.'
+            ]
+          }
+        },
+        quickReference: {
+          format: 'Best of 3 sets',
+          setPoints: '25 points (win by 2)',
+          finalSetPoints: '15 points (win by 2)',
+          teamSize: '6 players on court, up to 12 total',
+          rotations: 'Clockwise after winning serve'
+        }
+      }
+
+      const sportsRulebooks = [
+        athleticsRulebook,
+        badmintonRulebook,
+        basketballRulebook,
+        chessRulebook,
+        cricketRulebook,
+        footballRulebook,
+        hockeyRulebook,
+        lawnTennisRulebook,
+        tableTennisRulebook,
+        volleyballRulebook
+      ]
+
+      const rulebookDataCombined = {
+        ...rulebookData,
+        sports: sportsRulebooks
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const sidebarLinks = document.querySelectorAll('.sidebar-link')
+        const sections = document.querySelectorAll('section')
+
+        function highlightSidebarLink() {
+          let currentSectionId = 'general-rules'
+          sections.forEach(section => {
+            const sectionTop = section.offsetTop - 100
+            if (window.scrollY >= sectionTop) {
+              currentSectionId = section.id
+            }
+          })
+
+          sidebarLinks.forEach(link => {
+            link.classList.remove('active')
+            if (link.getAttribute('href') === `#${currentSectionId}`) {
+              link.classList.add('active')
+            }
+          })
+        }
+
+        window.addEventListener('scroll', highlightSidebarLink)
+
+        const generalRulesContent = document.getElementById(
+          'general-rules-content'
+        )
+        const awardsContent = document.getElementById('awards-content')
+        const teamsContent = document.getElementById('teams-content')
+        const sportsSidebar = document.getElementById('sports-sidebar')
+        const sportsContainer = document.getElementById(
+          'sports-rules-container'
+        )
+
+        function createRulebookSection(rulebook) {
+          const sportSection = document.createElement('section')
+          sportSection.id = rulebook.id
+          sportSection.className = 'mb-10'
+
+          const heading = document.createElement('h2')
+          heading.className =
+            'text-3xl font-bold text-gray-800 flex items-center mb-4'
+          heading.innerHTML = `<span class="text-4xl mr-2">${rulebook.icon}</span> ${rulebook.name}`
+          sportSection.appendChild(heading)
+
+          if (rulebook.overview) {
+            const overviewDiv = document.createElement('div')
+            overviewDiv.className =
+              'p-4 bg-teal-100 rounded-lg text-sm text-teal-800 border-l-4 border-teal-500 mb-4'
+            overviewDiv.innerHTML = `<h4 class="font-bold text-lg">${rulebook.overview.title}</h4><p>${rulebook.overview.baseRules}</p><p class="mt-1 font-medium italic">${rulebook.overview.note}</p>`
+            sportSection.appendChild(overviewDiv)
+          }
+
+          for (const sectionKey in rulebook.sections) {
+            const sectionData = rulebook.sections[sectionKey]
+            const sectionDiv = document.createElement('div')
+            sectionDiv.className = 'py-4'
+
+            const sectionTitle = document.createElement('h3')
+            sectionTitle.className = 'text-2xl font-semibold mb-2 text-teal-700'
+            sectionTitle.textContent = sectionData.heading
+            sectionDiv.appendChild(sectionTitle)
+
+            const rulesList = document.createElement('ul')
+            rulesList.className =
+              'list-disc list-inside space-y-1 text-lg text-gray-700'
+
+            const contentArray =
+              sectionData.rules || sectionData.matchFormat || []
+
+            contentArray.forEach(rule => {
+              const li = document.createElement('li')
+              li.className = 'custom-list-item'
+              li.textContent = rule
+              rulesList.appendChild(li)
+            })
+
+            sectionDiv.appendChild(rulesList)
+            sportSection.appendChild(sectionDiv)
+          }
+          return sportSection
+        }
+
+        function loadGeneralRules() {
+          for (const sectionKey in rulebookDataCombined.general.sections) {
+            const sectionData =
+              rulebookDataCombined.general.sections[sectionKey]
+            const sectionDiv = document.createElement('div')
+            const heading = document.createElement('h3')
+            heading.className = 'text-xl font-semibold mb-2 text-teal-700'
+            heading.textContent = sectionData.heading
+            sectionDiv.appendChild(heading)
+            const rulesList = document.createElement('ul')
+            rulesList.className = 'list-disc list-inside space-y-1'
+            sectionData.rules.forEach(rule => {
+              const li = document.createElement('li')
+              li.className = 'custom-list-item'
+              li.textContent = rule
+              rulesList.appendChild(li)
+            })
+            sectionDiv.appendChild(rulesList)
+            generalRulesContent.appendChild(sectionDiv)
+          }
+        }
+
+        function loadAwards() {
+          for (const sectionKey in rulebookDataCombined.awards.sections) {
+            const sectionData = rulebookDataCombined.awards.sections[sectionKey]
+            const sectionDiv = document.createElement('div')
+            const heading = document.createElement('h3')
+            heading.className = 'text-xl font-semibold mb-2 text-teal-700'
+            heading.textContent = sectionData.heading
+            sectionDiv.appendChild(heading)
+            const rulesList = document.createElement('ul')
+            rulesList.className = 'list-disc list-inside space-y-1'
+            sectionData.rules.forEach(rule => {
+              const li = document.createElement('li')
+              li.className = 'custom-list-item'
+              li.textContent = rule
+              rulesList.appendChild(li)
+            })
+            sectionDiv.appendChild(rulesList)
+            awardsContent.appendChild(sectionDiv)
+          }
+        }
+
+        function loadSportsRules() {
+          rulebookDataCombined.sports.forEach(sport => {
+            const sportSection = createRulebookSection(sport)
+            sportsContainer.appendChild(sportSection)
+
+            // Add to sidebar
+            const sidebarLink = document.createElement('a')
+            sidebarLink.href = `#${sport.id}`
+            sidebarLink.className =
+              'sidebar-link block py-2 px-4 rounded-lg hover:bg-teal-600 transition duration-300 text-gray-300'
+            sidebarLink.innerHTML = `<span class="mr-2">${sport.icon}</span>${sport.name}`
+            sportsSidebar.appendChild(sidebarLink)
+          })
+        }
+
+        function loadTeams() {
+          rulebookDataCombined.teams.forEach(team => {
+            const li = document.createElement('li')
+            li.textContent = team.name
+            teamsContent.appendChild(li)
+          })
+        }
+
+        function renderTeamSizeChart() {
+          const teamSizes = {}
+          rulebookDataCombined.sports.forEach(sport => {
+            if (sport.quickReference && sport.quickReference.teamSize) {
+              let teamSize = sport.quickReference.teamSize
+              if (typeof teamSize === 'object') {
+                teamSize = teamSize.total || teamSize.men || teamSize.women
+              }
+              if (!teamSizes[teamSize]) {
+                teamSizes[teamSize] = []
+              }
+              teamSizes[teamSize].push(sport.name)
+            }
+          })
+
+          const labels = Object.keys(teamSizes)
+          const data = Object.values(teamSizes).map(sports => sports.length)
+          const sportNames = Object.values(teamSizes).map(sports =>
+            sports.join(', ')
+          )
+
+          new Chart(document.getElementById('teamSizeChart'), {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: 'Number of Sports',
+                  data: data,
+                  backgroundColor: '#0d9488',
+                  borderColor: '#0d9488',
+                  borderWidth: 1,
+                  hoverBackgroundColor: '#14b8a6',
+                  hoverBorderColor: '#14b8a6'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                tooltip: {
+                  callbacks: {
+                    label: function (context) {
+                      const index = context.dataIndex
+                      return `Sports: ${sportNames[index]}`
+                    }
+                  }
+                },
+                legend: {
+                  display: false
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  title: {
+                    display: true,
+                    text: 'Number of Sports'
+                  }
+                },
+                x: {
+                  title: {
+                    display: true,
+                    text: 'Team Size'
+                  }
+                }
+              }
+            }
+          })
+        }
+
+        loadGeneralRules()
+        loadAwards()
+        loadTeams()
+        loadSportsRules()
+        renderTeamSizeChart()
+      })
+    </script>
+  </body>
+</html>
